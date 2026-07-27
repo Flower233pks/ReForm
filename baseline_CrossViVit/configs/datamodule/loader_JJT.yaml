@@ -1,0 +1,19 @@
+_target_: src.datamodules.load_day_eleHW.ERA5LoadDataModule
+batch_size: 8
+num_workers: 4
+pin_memory: true
+dataset:
+  era5_path: /workspace/kspeng/elebaseline/data/JJT_weather_data.npy
+  load_path: /workspace/kspeng/elebaseline/data/JJT_POWER.csv
+  stats_path: /workspace/kspeng/elebaseline/data/stats_smds/stats_JJT_2021_2024.json
+  mask_path: /workspace/kspeng/elebaseline/data/mask/era5_land_JJT_2021_2024_nan_mask.npy
+  split:
+    train: ["2021-01-02", "2023-09-02"]
+    val:   ["2023-09-03", "2024-01-19"]
+    test:  ["2024-01-20", "2024-10-24"]
+  seq_len: 672
+  label_len: 0
+  pred_len: 96
+  image_size: null
+  use_target: true
+  normalize_load: true

@@ -1,0 +1,35 @@
+cat >> .gitignore <<'EOF'
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE/editor
+.vscode/
+.idea/
+
+# Build / package
+build/
+dist/
+*.egg-info/
+
+# Local preview reports
+push-preview.txt
+initial-commit-preview.txt
+file-tree.txt
+file-list.txt
+EOF

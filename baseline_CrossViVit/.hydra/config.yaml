@@ -1,0 +1,187 @@
+task_name: train_test
+tags:
+- dev
+train: false
+test: true
+ckpt_path: /workspace/kspeng/ReForm/baseline_CrossViVit/logs/train/runs/SFO4/checkpoints/last.ckpt
+seed: null
+resume: false
+datamodule:
+  _target_: src.datamodules.load_day_ele.ERA5LoadDataModule
+  batch_size: 8
+  num_workers: 4
+  pin_memory: true
+  dataset:
+    era5_path: /workspace/kspeng/ReForm/data/era5/era5_land_SFO4_2016_2018.npz
+    load_path: /workspace/kspeng/ReForm/data/load/SFO4_2016_2018_total_load.csv
+    stats_path: /workspace/kspeng/ReForm/data/stats_smds/stats_SFO4_2016_2018.json
+    mask_path: /workspace/kspeng/ReForm/data/mask/era5_land_SFO4_2016_2018_nan_mask.npy
+    split:
+      train:
+      - '2016-01-01'
+      - '2017-10-18'
+      val:
+      - '2017-10-19'
+      - '2018-05-25'
+      test:
+      - '2018-05-26'
+      - '2018-12-31'
+    seq_len: 672
+    label_len: 0
+    pred_len: 96
+    image_size: null
+    use_target: true
+    normalize_load: true
+    day_ahead_eval: true
+    eval_pred_len: 96
+pl_module:
+  _target_: src.pl_modules.cross_vivit.CrossViViT
+  name: cross_vivit
+  optimizer:
+    _target_: torch.optim.AdamW
+    _partial_: true
+    lr: 0.004
+    weight_decay: 0.05
+    betas:
+    - 0.9
+    - 0.95
+  scheduler:
+    _target_: src.optim.cosine_warmup.CosineWarmupScheduler
+    _partial_: true
+    warmup: 5
+    max_iters: ${trainer.max_epochs}
+  model:
+    _target_: src.models.cross_vivit.RoCrossViViT
+    image_size:
+    - 16
+    - 21
+    patch_size:
+    - 2
+    - 3
+    pe_type: rope
+    use_glu: true
+    freq_type: lucidrains
+    max_freq: 8
+    use_self_attention: true
+    num_mlp_heads: 1
+    ctx_masking_ratio: 0
+    ts_masking_ratio: 0.05
+    dim: 32
+    depth: 4
+    heads: 4
+    mlp_ratio: 4
+    ctx_channels: 5
+    ts_channels: 1
+    ts_length: 672
+    out_dim: 1
+    dim_head: 32
+    dropout: 0.1
+    decoder_dim: 64
+    decoder_depth: 4
+    decoder_heads: 6
+    decoder_dim_head: 64
+    time_coords_encoder:
+      _target_: src.models.modules.positional_encoding.Cyclical_embedding
+      frequencies:
+      - 12
+      - 31
+      - 24
+      - 60
+    mask_path: /workspace/kspeng/ReForm/data/mask/era5_land_SFO4_2016_2018_nan_mask.npy
+  metrics:
+    train:
+      rmse:
+        _target_: torchmetrics.MeanSquaredError
+        squared: false
+      mae:
+        _target_: torchmetrics.MeanAbsoluteError
+      mape:
+        _target_: torchmetrics.MeanAbsolutePercentageError
+        epsilon: 1
+    val:
+      rmse:
+        _target_: torchmetrics.MeanSquaredError
+        squared: false
+      mae:
+        _target_: torchmetrics.MeanAbsoluteError
+      mape:
+        _target_: torchmetrics.MeanAbsolutePercentageError
+        epsilon: 1
+    test:
+      rmse:
+        _target_: torchmetrics.MeanSquaredError
+        squared: false
+      mae:
+        _target_: torchmetrics.MeanAbsoluteError
+      mape:
+        _target_: torchmetrics.MeanAbsolutePercentageError
+        epsilon: 1
+  criterion:
+    _target_: torch.nn.MSELoss
+  stats_path: /workspace/kspeng/ReForm/data/stats_smds/stats_SFO4_2016_2018.json
+  metrics_in_physical: true
+  monitor: val/mae
+  use_dp: false
+  collapse_heads: true
+callbacks:
+  model_checkpoint:
+    _target_: pytorch_lightning.callbacks.ModelCheckpoint
+    dirpath: ${paths.output_dir}/checkpoints
+    filename: epoch_{epoch:03d}
+    monitor: val/mae
+    verbose: false
+    save_last: true
+    save_top_k: 1
+    mode: min
+    auto_insert_metric_name: true
+    save_weights_only: false
+    every_n_train_steps: null
+    train_time_interval: null
+    every_n_epochs: null
+    save_on_train_epoch_end: null
+  early_stopping:
+    _target_: pytorch_lightning.callbacks.EarlyStopping
+    monitor: val/mae
+    min_delta: 0.0
+    patience: 100
+    verbose: false
+    mode: min
+    strict: true
+    check_finite: true
+    stopping_threshold: null
+    divergence_threshold: null
+    check_on_train_epoch_end: null
+  model_summary:
+    _target_: pytorch_lightning.callbacks.RichModelSummary
+    max_depth: 2
+  rich_progress_bar:
+    _target_: pytorch_lightning.callbacks.progress.tqdm_progress.TQDMProgressBar
+logger:
+  csv:
+    _target_: pytorch_lightning.loggers.CSVLogger
+    save_dir: ${paths.output_dir}/csv_logs
+    name: ${task_name}
+    version: null
+trainer:
+  _target_: pytorch_lightning.Trainer
+  default_root_dir: ${paths.output_dir}
+  min_epochs: 1
+  max_epochs: 300
+  accelerator: gpu
+  strategy: ddp
+  devices:
+  - 3
+  - 4
+  - 5
+  - 6
+  check_val_every_n_epoch: 1
+  deterministic: false
+paths:
+  root_dir: ${oc.env:PROJECT_ROOT}
+  log_dir: ${oc.env:PROJECT_ROOT}/logs
+  output_dir: ${hydra:run.dir}
+  work_dir: ${hydra:runtime.cwd}
+extras:
+  ignore_warnings: true
+  enforce_tags: true
+  print_config: true

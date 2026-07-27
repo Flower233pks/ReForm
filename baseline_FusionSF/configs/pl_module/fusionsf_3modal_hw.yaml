@@ -1,0 +1,97 @@
+_target_: src.pl_modules.pl_context_3modal.Pl3Modal
+
+name: cross_vivit_3modal
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: true
+  lr: 0.005
+  weight_decay: 0.05
+  betas: [0.9, 0.95]
+
+scheduler:
+  _target_: src.optim.cosine_warmup.CosineWarmupScheduler
+  _partial_: true
+  warmup: 5
+  max_iters: ${trainer.max_epochs}
+
+model:
+  _target_: src.models.fusionSF_3modal.FusionSF3M
+  mask_path: /home/kspeng/elebaseline/data/mask/era5_land_AUS_2016_2018_nan_mask.npy
+  image_size: [17, 25]
+  patch_size: [1, 5]
+  pe_type: rope
+  use_glu: True
+  freq_type: lucidrains
+  max_freq: 8
+  use_self_attention: True
+  num_mlp_heads: 1
+
+  ctx_masking_ratio: 0 
+  ts_masking_ratio: 0.05
+
+  dim: 32
+  depth: 4
+  heads: 4
+  mlp_ratio: 4
+  ctx_channels: 5
+  ts_channels: 1
+  guide_channels: 5 
+  ts_length: 672
+  out_dim: 1
+  dim_head: 32
+  dropout: 0.1
+  
+  decoder_dim: 64
+  decoder_depth: 4
+  decoder_heads: 6
+  decoder_dim_head: 64
+
+  vq_in_ts: true
+  vq_in_ctx: true
+  vq_in_guide: false
+
+  time_coords_encoder:
+    _target_: src.models.modules.positional_encoding.Cyclical_embedding
+#    frequencies: [12, 31, 24, 60]
+    frequencies: [12, 31, 24]
+
+metrics:
+  train:
+    rmse:
+      _target_: torchmetrics.MeanSquaredError
+      squared: False
+    mae:
+      _target_: torchmetrics.MeanAbsoluteError
+    mape:
+      _target_: torchmetrics.MeanAbsolutePercentageError
+#      epsilon: 1
+  
+  val:
+    rmse:
+      _target_: torchmetrics.MeanSquaredError
+      squared: False
+    mae:
+      _target_: torchmetrics.MeanAbsoluteError
+    mape:
+      _target_: torchmetrics.MeanAbsolutePercentageError
+#      epsilon: 1
+
+  
+  test:
+    rmse:
+      _target_: torchmetrics.MeanSquaredError
+      squared: False
+    mae:
+      _target_: torchmetrics.MeanAbsoluteError
+    mape:
+      _target_: torchmetrics.MeanAbsolutePercentageError
+#      epsilon: 1
+    
+criterion: 
+  _target_: torch.nn.MSELoss
+stats_path: /home/kspeng/elebaseline/data/stats_smds/stats_AUS_2016_2018.json
+metrics_in_physical: true
+
+monitor: val/mae
+use_dp: False
+collapse_heads: True

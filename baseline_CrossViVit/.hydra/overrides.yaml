@@ -1,0 +1,11 @@
+- train=false
+- test=true
+- ckpt_path=/workspace/kspeng/ReForm/baseline_CrossViVit/logs/train/runs/SFO4/checkpoints/last.ckpt
+- datamodule.dataset.era5_path=/workspace/kspeng/ReForm/data/era5/era5_land_SFO4_2016_2018.npz
+- datamodule.dataset.load_path=/workspace/kspeng/ReForm/data/load/SFO4_2016_2018_total_load.csv
+- datamodule.dataset.stats_path=/workspace/kspeng/ReForm/data/stats_smds/stats_SFO4_2016_2018.json
+- datamodule.dataset.mask_path=/workspace/kspeng/ReForm/data/mask/era5_land_SFO4_2016_2018_nan_mask.npy
+- pl_module.model.mask_path=/workspace/kspeng/ReForm/data/mask/era5_land_SFO4_2016_2018_nan_mask.npy
+- pl_module.stats_path=/workspace/kspeng/ReForm/data/stats_smds/stats_SFO4_2016_2018.json
+- pl_module.model.image_size=[16,21]
+- pl_module.model.patch_size=[2,3]

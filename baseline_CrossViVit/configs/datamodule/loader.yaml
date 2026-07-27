@@ -1,0 +1,21 @@
+_target_: src.datamodules.load_day_ele.ERA5LoadDataModule
+batch_size: 8
+num_workers: 4
+pin_memory: true
+dataset:
+  era5_path: /workspace/kspeng/ReForm/data/era5/era5_land_AUS_2016_2018.npz
+  load_path: /workspace/kspeng/ReForm/data/load/AUS_2016_2018_total_load.csv
+  stats_path: /workspace/kspeng/ReForm/data/stats_smds/stats_AUS_2016_2018.json
+  mask_path: /workspace/kspeng/ReForm/data/mask/era5_land_AUS_2016_2018_nan_mask.npy
+  split:
+    train: ["2016-01-01", "2017-10-18"]
+    val:   ["2017-10-19", "2018-05-25"]
+    test:  ["2018-05-26", "2018-12-31"]
+  seq_len: 672
+  label_len: 0
+  pred_len: 96
+  image_size: null
+  use_target: true
+  normalize_load: true
+  day_ahead_eval: true
+  eval_pred_len: 96
