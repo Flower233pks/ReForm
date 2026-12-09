@@ -152,7 +152,7 @@ SMART-Regime aligns:
 
 Dataset link:
 
-> **SMART-Regime dataset:** [link coming soon]
+> **SMART-Regime dataset:** [Zenado Link](https://zenodo.org/records/24992612)
 
 The dataset has not yet been uploaded to this repository. The download link and data placement instructions will be updated after the dataset is released.
 
