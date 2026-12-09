@@ -197,8 +197,8 @@ BasicTS/ReForm/run.sh
 Example:
 
 ```bash
-cd BasicTS/ReForm
-bash run.sh
+cd BasicTS
+nohup bash ReForm/run.sh SMART-DS-SFO3 0,1 > logs/reform_pipeline_SFO3.out 2>&1 &
 ```
 
 The typical workflow is:
