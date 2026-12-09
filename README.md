@@ -152,9 +152,9 @@ SMART-Regime aligns:
 
 Dataset link:
 
-> **SMART-Regime dataset:** [Zenado Link](https://zenodo.org/records/24992612)
+> **SMART-Regime dataset:** [Download from Zenodo](https://zenodo.org/records/24992612)
 
-The dataset has not yet been uploaded to this repository. The download link and data placement instructions will be updated after the dataset is released.
+Extract the contents of the Smart-Regime archive into the data/ directory at the repository root.
 
 Expected data paths are defined in the corresponding configuration files under:
 
@@ -275,9 +275,7 @@ The main SMART-Regime experiments follow a day-ahead forecasting setup.
 
 ## Notes
 
-- The manuscript is currently under review.
 - Citation information will be added after publication.
-- The SMART-Regime dataset link will be updated after the dataset is uploaded.
 - The code relies on BasicTS for the main training and evaluation workflow.
 - PyTorch installation may need to be adjusted according to the CUDA version of your machine.
 
