@@ -49,10 +49,10 @@ MODEL_PARAM = {
     "context_dim": 9,
     "num_groups": 7,
     "group_embed_dim": 8,
-    "context_hidden_dim": 16,
+    "context_hidden_dim": 32,
     
     "num_experts": 16,
-    "expert_hidden_dim": 32,
+    "expert_hidden_dim": 64,
     
     "freeze_backbone": True,
 }
